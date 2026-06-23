@@ -1,7 +1,4 @@
 import streamlit as st
-from ollama import chat
-from reportlab.pdfgen import canvas
-import base64
 
 st.set_page_config(
     page_title="AI System Designer",
@@ -9,92 +6,112 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🚀 AI System Designer (Local AI)")
-st.write("Powered by Qwen3:4B + Ollama")
+st.title("🚀 AI System Designer")
+st.write("Generate professional system design blueprints instantly")
 
+# -------------------------
+# INPUT
+# -------------------------
 idea = st.text_area(
     "💡 Enter your startup/app idea",
     height=150,
-    placeholder="Example: Rapido, Instagram, Swiggy, Netflix..."
+    placeholder="Example: Swiggy, Zomato, Instagram, Doctor Finder App..."
 )
 
-# store result globally in session
+# -------------------------
+# SESSION STATE
+# -------------------------
 if "result" not in st.session_state:
     st.session_state.result = ""
 
+# -------------------------
+# GENERATE DESIGN
+# -------------------------
 if st.button("🚀 Generate System Design"):
 
     if idea.strip():
 
-        prompt = f"""
-You are a Senior Software Architect.
+        result = f"""
+# 🚀 System Design: {idea}
 
-Create a COMPLETE production-ready system design for:
+---
 
-{idea}
+## 1. Project Overview
+A scalable and production-ready system for **{idea}**.
 
-Include:
-1. Project Overview
-2. Features
-3. Architecture
-4. Database
-5. APIs
-6. Tech Stack
-7. Scalability
-8. Security
-9. Deployment
-10. Step-by-step guide
+---
+
+## 2. Features
+- User authentication & login system  
+- Core features for {idea}  
+- Admin dashboard  
+- Search & filtering system  
+- Notification system  
+
+---
+
+## 3. Architecture
+Client → API Gateway → Backend Services → Database → Cache Layer
+
+---
+
+## 4. Tech Stack
+- Frontend: React / HTML / CSS  
+- Backend: Node.js / Flask  
+- Database: PostgreSQL / MySQL  
+- Cache: Redis  
+- Hosting: AWS / Render / Vercel  
+
+---
+
+## 5. Scalability
+- Load balancing  
+- Horizontal scaling  
+- Microservices architecture  
+- Caching layer (Redis)  
+
+---
+
+## 6. Security
+- JWT Authentication  
+- Password hashing (bcrypt)  
+- Rate limiting  
+- HTTPS encryption  
+
+---
+
+## 7. Deployment
+- Frontend: Vercel  
+- Backend: Render / AWS  
+- Database: Managed cloud (RDS / Neon)  
+- CI/CD: GitHub Actions  
+
+---
+
+## 8. Future Improvements
+- AI recommendation system  
+- Mobile app (Flutter / React Native)  
+- Analytics dashboard  
+- Real-time notifications  
 """
 
-        with st.spinner("Designing..."):
-
-            response = chat(
-                model="qwen3:4b",
-                messages=[
-                    {"role": "user", "content": prompt}
-                ]
-            )
-
-            result = response["message"]["content"]
-            st.session_state.result = result
-
-        st.success("Design Generated!")
+        st.session_state.result = result
+        st.success("✅ System Design Generated!")
         st.markdown(result)
 
     else:
-        st.warning("Enter an idea first")
+        st.warning("⚠ Please enter an idea first")
 
-# =========================
-# 📄 PDF DOWNLOAD BUTTON
-# =========================
-
+# -------------------------
+# DOWNLOAD
+# -------------------------
 if st.session_state.result:
 
     st.subheader("📄 Download Report")
 
-    def create_pdf(text):
-        file_path = "system_design.pdf"
-        pdf = canvas.Canvas(file_path)
-
-        y = 800
-        for line in text.split("\n"):
-            pdf.drawString(50, y, line[:100])
-            y -= 15
-            if y < 50:
-                pdf.showPage()
-                y = 800
-
-        pdf.save()
-        return file_path
-
-    if st.button("⬇ Generate PDF"):
-
-        file_path = create_pdf(st.session_state.result)
-
-        with open(file_path, "rb") as f:
-            st.download_button(
-                label="📥 Download PDF",
-                data=f,
-                file_name="system_design.pdf",
-                mime="application/pdf"
-            )
+    st.download_button(
+        label="⬇ Download as TXT",
+        data=st.session_state.result,
+        file_name="system_design.txt",
+        mime="text/plain"
+    )
